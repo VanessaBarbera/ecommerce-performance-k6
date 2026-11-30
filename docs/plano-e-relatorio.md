@@ -69,3 +69,15 @@ A vazão da tabela usa a duração total medida pelo k6, incluindo a preparaçã
 Na listagem de produtos, o p95 subiu em cada degrau, de 52,5 ms a 10 req/s para 2.501,3 ms a 120 req/s. Na busca, a primeira alta observada ocorreu entre 45 e 80 req/s, com p95 próximo de 2.002 ms a partir da segunda taxa. Na listagem de pedidos, os HTTP 503 começaram a aparecer a 45 req/s e chegaram a 69,9% a 120 req/s. No checkout, os HTTP 503 saltaram de 0% a 2 jornadas/s para 76,9% a 5 jornadas/s. Nessa segunda configuração, as três chamadas por jornada geram cerca de 15 req/s globais.
 
 A janela móvel começa vazia. Em rodadas de cinco segundos, o primeiro segundo pesa na proporção total de falhas. As repetições de 30 segundos e os testes com taxas intermediárias vão permitir estimar os pontos de transição com mais precisão.
+
+## Cenário principal em modelo fechado
+
+Validação local em 30/11/2026 com k6 1.5.0, pico de 5 usuários virtuais, think time de 1 segundo e estágios de 10, 20 e 10 segundos. Foram concluídas 50 jornadas, com 150 checks aprovados, zero falhas HTTP e todos os thresholds satisfeitos. O p95 da soma das três latências por jornada foi de 157,6 ms. [Resumo completo](../results/entrega/modelo-fechado.json)
+
+| Rota | p95 observado | Limite adotado |
+| --- | ---: | ---: |
+| GET /products | 51,5 ms | 400 ms |
+| GET /search/products | 54,8 ms | 400 ms |
+| GET /orders | 51,7 ms | 400 ms |
+
+Os cinco usuários e as pausas produziram carga suficiente para validar o fluxo e os critérios funcionais. As rodadas de bônus a 80 req/s isolam as duas rotas que violam o limite sob carga maior. [Listagem de produtos](../results/entrega/bonus-products.json) · [Busca](../results/entrega/bonus-search.json)

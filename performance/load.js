@@ -35,7 +35,7 @@ export const options = {
   setupTimeout: '5m',
   summaryTrendStats: ['avg', 'med', 'max', 'p(90)', 'p(95)', 'p(99)'],
   thresholds: {
-    [`http_req_duration{name:${profileName}}`]: [__ENV.P95_LIMIT ? `p(95)<${Number(__ENV.P95_LIMIT)}` : 'p(95)>=0'],
+    [`http_req_duration{name:${profileName}}`]: [__ENV.P95_LIMIT ? `p(95)<=${Number(__ENV.P95_LIMIT)}` : 'p(95)>=0'],
     [`http_req_failed{name:${profileName}}`]: [__ENV.ERROR_LIMIT ? `rate<${Number(__ENV.ERROR_LIMIT)}` : 'rate>=0'],
     target_unexpected_failure: ['rate==0'],
     dropped_iterations: ['count==0'],

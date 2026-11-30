@@ -1,4 +1,5 @@
 /lab-api/
 /results/*
 !/results/piloto/
+!/results/entrega/
 *.log

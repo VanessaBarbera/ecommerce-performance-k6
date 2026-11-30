@@ -1,4 +1,4 @@
-name: Smoke de performance
+name: Testes de performance
 on:
   push:
   pull_request:
@@ -25,7 +25,7 @@ jobs:
           k6-version: '1.5.0'
       - run: npm ci --no-audit --no-fund
         working-directory: lab-api
-      - name: Executar smoke
+      - name: Executar smoke e cenário fechado
         shell: bash
         run: |
           node lab-api/src/server.js > /tmp/lab-api.log 2>&1 &
@@ -33,3 +33,5 @@ jobs:
           trap 'kill "$api_pid" 2>/dev/null || true' EXIT
           curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/status
           k6 run performance/smoke.js
+          sleep 1
+          k6 run performance/closed.js
