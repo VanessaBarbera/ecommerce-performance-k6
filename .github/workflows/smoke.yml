@@ -1,0 +1,35 @@
+name: Smoke de performance
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: tiagotaq/ecommerce_performance_lab_api
+          ref: 2aa7a155eaf4d2de665940fcfa5a9d8cfc5e3119
+          path: lab-api
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1.3.0
+        with:
+          k6-version: '1.5.0'
+      - run: npm ci --no-audit --no-fund
+        working-directory: lab-api
+      - name: Executar smoke
+        shell: bash
+        run: |
+          node lab-api/src/server.js > /tmp/lab-api.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/status
+          k6 run performance/smoke.js
